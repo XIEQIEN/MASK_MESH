@@ -1,0 +1,42 @@
+# =============================================================================
+# Quick smoke test config for 3 subjects
+# =============================================================================
+
+seed: 42
+
+data:
+  data_root: "E:/HCP_new_data"
+  npz_dir: "data/processed_full"
+  index_csv: "data/processed_full/dataset_index.csv"
+  pooling_maps: "data/processed/pooling_maps_sh.npz"
+  phenotype_csv: null
+
+model:
+  in_features: 4
+  channels: [8, 16, 32, 64]  # 小模型快速测试
+  mask_ratio: 0.5
+  use_phenotype: false
+  phenotype_dim: 2
+  use_v2_conv: false
+  use_block_mask: false
+  block_mask_neighbors: 10
+  use_sh_conv: false  # 先不用球谐卷积，确保基础功能正常
+  sh_L: 3
+  max_neighbors: 7
+
+batch_size: 1
+grad_accumulation_steps: 1
+max_epochs: 3
+patience: 3
+
+lr: 1.0e-4
+weight_decay: 1.0e-4
+
+use_amp: true
+num_workers: 0
+
+output_dir: "outputs/smoke_test_3subj"
+
+inference:
+  n_samples: 5
+  save_gii: false

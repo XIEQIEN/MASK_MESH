@@ -1,0 +1,3 @@
+subject_id,npz_path,n_vertices,n_features,n_rois,split
+100206,E:\20251018project\Masked_Mesh\data\processed\100206.npz,40962,4,2,test
+100307,E:\20251018project\Masked_Mesh\data\processed\100307.npz,40962,4,2,train

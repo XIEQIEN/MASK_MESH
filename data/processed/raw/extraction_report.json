@@ -1,0 +1,18 @@
+[
+  {
+    "subject_id": "100206",
+    "n_vertices": 327684,
+    "n_faces": 655360,
+    "n_features": 4,
+    "n_rois": 2,
+    "output_path": "data\\processed\\raw\\100206_raw.npz"
+  },
+  {
+    "subject_id": "100307",
+    "n_vertices": 327684,
+    "n_faces": 655360,
+    "n_features": 4,
+    "n_rois": 2,
+    "output_path": "data\\processed\\raw\\100307_raw.npz"
+  }
+]

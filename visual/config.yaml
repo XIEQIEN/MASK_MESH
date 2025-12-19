@@ -1,0 +1,120 @@
+# ==============================================================================
+# Masked Mesh AutoEncoder 可视化配置文件
+# ==============================================================================
+# 用法: python visual/run_visualization.py --config visual/config.yaml
+# ==============================================================================
+
+# 数据路径配置
+data:
+  # 样本数据目录
+  npz_dir: "data/processed"
+  # 池化映射文件（使用带球谐角度的版本）
+  pooling_maps: "data/processed/pooling_maps_sh.npz"
+  # 表型信息CSV（可选）
+  phenotype_csv: null
+  # 默认样本ID
+  default_sample: "100206"
+
+# 输出配置
+output:
+  # 输出根目录
+  output_dir: "visual_output"
+  # 输出格式: 'png', 'pdf', 'html', 'all'
+  format: "all"
+  # 图像DPI
+  dpi: 150
+  # 图像大小 (宽, 高)
+  figsize: [15, 5]
+
+# 可视化配置
+visualization:
+  # 渲染视角列表
+  views:
+    - "lateral_left"   # 左侧面
+    - "lateral_right"  # 右侧面
+    - "top"           # 顶视图
+  
+  # 颜色映射
+  colormap:
+    feature: "viridis"      # 特征颜色映射
+    error: "hot"           # 误差颜色映射
+    cluster: "tab20"       # 聚类颜色映射
+  
+  # 用于可视化的特征通道索引
+  # 0=皮层厚度, 1=脑沟深度, 2=髓鞘含量, 3=曲率
+  feature_idx: 0
+  
+  # 特征名称（中文）
+  feature_names:
+    - "皮层厚度"
+    - "脑沟深度"
+    - "髓鞘含量"
+    - "曲率"
+
+# 模型配置（用于流程可视化）
+model:
+  # Mask比例
+  mask_ratio: 0.5
+  # 各层通道数
+  channels: [16, 32, 64, 128]
+  # 是否使用球谐卷积
+  use_sh_conv: false
+  # 球谐阶数
+  sh_L: 3
+  # 最大邻居数
+  max_neighbors: 7
+
+# 报告配置
+report:
+  # 报告标题
+  title: "Masked Mesh AutoEncoder 流程可视化"
+  # 是否生成详细PDF
+  generate_pdf: true
+  # 是否生成HTML交互报告
+  generate_html: true
+  # 是否生成流程图
+  generate_flowchart: true
+  # PDF页面大小
+  page_size: "A4"
+  # 是否包含张量信息
+  include_tensor_info: true
+  # 是否包含统计摘要
+  include_summary: true
+
+# 流程步骤配置
+pipeline:
+  # 是否显示原始网格
+  show_original: true
+  # 是否显示下采样网格
+  show_downsampled: false
+  # 是否显示mask可视化
+  show_mask: true
+  # 是否显示每层编码器输出
+  show_encoder_steps: true
+  # 是否显示瓶颈层
+  show_bottleneck: true
+  # 是否显示phenotype拼接
+  show_phenotype: true
+  # 是否显示每层解码器输出
+  show_decoder_steps: true
+  # 是否显示重建误差
+  show_reconstruction_error: true
+  # 是否显示聚类分布
+  show_cluster_distribution: true
+
+# 高级配置
+advanced:
+  # 随机种子（保证可复现性）
+  seed: 42
+  # 是否使用GPU
+  use_gpu: false
+  # 是否详细输出
+  verbose: true
+  # 是否保存中间结果
+  save_intermediates: true
+  # 最大渲染顶点数（超过则下采样，0表示不限制）
+  max_render_vertices: 0
+  # 是否使用预训练模型进行真实推理
+  use_pretrained_model: false
+  # 预训练模型路径
+  model_checkpoint: null

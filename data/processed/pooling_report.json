@@ -1,0 +1,15 @@
+{
+  "template_path": "E:/20251018project/Masked_Mesh/preprocess/cache/icosphere_40962.npz",
+  "output_path": "E:/20251018project/Masked_Mesh/data/processed/pooling_maps_sh.npz",
+  "n_levels": 4,
+  "pool_factor": 2,
+  "level_sizes": [
+    40962,
+    20481,
+    10240,
+    5120,
+    2560
+  ],
+  "method": "kmeans",
+  "compute_sh_angles": true
+}

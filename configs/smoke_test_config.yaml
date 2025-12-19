@@ -1,0 +1,52 @@
+# =============================================================================
+# Masked Mesh AutoEncoder - 快速Smoke Test配置
+# =============================================================================
+# 用于2个被试的快速测试，验证pipeline可以运行
+# 用法: python train/train.py --config configs/smoke_test_config.yaml
+# =============================================================================
+
+seed: 42
+
+data:
+  data_root: "E:/HCP_new_data"
+  npz_dir: "data/processed"
+  index_csv: "data/processed/dataset_index.csv"
+  pooling_maps: "data/processed/pooling_maps.npz"
+  phenotype_csv: null
+
+model:
+  in_features: 4
+  # RTX 4060 8GB显存 - 使用最小配置
+  channels: [8, 16, 32, 64]
+  mask_ratio: 0.5
+  use_phenotype: false
+  phenotype_dim: 0
+  use_v2_conv: false
+  use_block_mask: false
+  block_mask_neighbors: 10
+
+# Smoke test: 只训练2个epoch
+batch_size: 1
+grad_accumulation_steps: 1
+max_epochs: 2
+patience: 2
+
+lr: 1.0e-3
+weight_decay: 1.0e-4
+use_amp: true
+num_workers: 0  # Windows上设为0避免multiprocessing问题
+
+# 内存优化设置
+memory_efficient: true
+
+output_dir: "demo_results"
+
+# 推理配置
+inference:
+  # 使用 ROI-conditioned 推理 (论文 Algorithm 1)
+  use_roi_conditioned: true
+  # ROI 内聚合方式
+  aggregation: mean
+  n_samples: 5
+  save_gii: false
+

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masked Mesh AutoEncoder 流程可视化</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+        }
+        .step {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .step:nth-child(odd) .step-content {
+            margin-right: 60px;
+            text-align: right;
+        }
+        .step:nth-child(even) .step-content {
+            margin-left: 60px;
+            text-align: left;
+            flex-direction: row-reverse;
+        }
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+        .step-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        .step-content:hover {
+            transform: translateY(-5px);
+        }
+        .step-content h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        .step-content p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .step-image {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .step-image:hover {
+            transform: scale(1.02);
+        }
+        .annotations {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .annotations h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        .annotations ul {
+            list-style: none;
+        }
+        .annotations li {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+        }
+        .annotations li:last-child {
+            border-bottom: none;
+        }
+        .tensor-info {
+            background: #e8f4f8;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85em;
+        }
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            opacity: 0.8;
+        }
+        /* 图片模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+        }
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 90%;
+            margin-top: 2%;
+        }
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            .timeline::before { left: 30px; }
+            .step { flex-direction: column; }
+            .step-content { margin: 20px 0 !important; text-align: left !important; }
+            .step-number { margin-bottom: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 Masked Mesh AutoEncoder 流程可视化</h1>
+            <p>样本ID: 100206 | 生成时间: 2025-12-18 17:11:08</p>
+        </header>
+        
+        <div class="timeline">
+            
+        <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <h3>📌 加载原始数据</h3>
+                <p>加载样本数据，顶点数=40962, 特征数=4</p>
+                <img src="step00_原始网格.png" class="step-image" onclick="showImage(this.src)" alt="加载原始数据">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>顶点数:</strong> 40962</li><li><strong>面数:</strong> 81920</li><li><strong>特征数:</strong> 4</li><li><strong>皮层厚度_范围:</strong> [1.151, 4.794]</li><li><strong>皮层厚度_均值:</strong> 2.925</li><li><strong>脑沟深度_范围:</strong> [-0.109, 1.721]</li><li><strong>脑沟深度_均值:</strong> 0.834</li><li><strong>髓鞘含量_范围:</strong> [0.960, 2.013]</li><li><strong>髓鞘含量_均值:</strong> 1.261</li><li><strong>曲率_范围:</strong> [-0.025, 1.132]</li><li><strong>曲率_均值:</strong> 0.331</li><li><strong>ROI数量:</strong> 2</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>vertices: V=40962, C=3<br>faces: V=81920, C=3<br>features: V=4, C=40962<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <h3>📌 随机Mask</h3>
+                <p>随机遮蔽50%的顶点，替换为可学习的mask token</p>
+                <img src="step01_Mask可视化.png" class="step-image" onclick="showImage(this.src)" alt="随机Mask"><img src="step01_MaskToken.png" class="step-image" onclick="showImage(this.src)" alt="随机Mask">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>Mask比例:</strong> 50.0%</li><li><strong>Mask顶点数:</strong> 20481</li><li><strong>正常顶点数:</strong> 20481</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>mask_indices: {'数量': 20481, 'Mask比例': '50.0%'}<br>H_masked: V=40962, C=4<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <h3>📌 编码器块1 - 卷积</h3>
+                <p>应用顶点聚合卷积，V=40962</p>
+                <img src="step02_编码器1_卷积.png" class="step-image" onclick="showImage(this.src)" alt="编码器块1 - 卷积">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>层级:</strong> 0</li><li><strong>输入形状:</strong> V=40962, C=4</li><li><strong>输出形状:</strong> V=40962, C=4</li><li><strong>操作:</strong> Vertex2VertexConv + ReLU + LayerNorm</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>输入: V=40962, C=4<br>输出: V=40962, C=4<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+                <h3>📌 编码器块1 - 池化</h3>
+                <p>池化: 40962 → 20481</p>
+                <img src="step03_池化1_聚类.png" class="step-image" onclick="showImage(this.src)" alt="编码器块1 - 池化">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>层级:</strong> 0</li><li><strong>池化前顶点:</strong> 40962</li><li><strong>池化后顶点:</strong> 20481</li><li><strong>下采样率:</strong> 2.00x</li><li><strong>池化方式:</strong> Max Pooling</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>输入: V=40962, C=4<br>输出: V=20481, C=4<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">5</div>
+            <div class="step-content">
+                <h3>📌 编码器块2 - 卷积</h3>
+                <p>应用顶点聚合卷积，V=20481</p>
+                <img src="step04_编码器2_卷积.png" class="step-image" onclick="showImage(this.src)" alt="编码器块2 - 卷积">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>层级:</strong> 1</li><li><strong>输入形状:</strong> V=20481, C=4</li><li><strong>输出形状:</strong> V=20481, C=4</li><li><strong>操作:</strong> Vertex2VertexConv + ReLU + LayerNorm</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>输入: V=20481, C=4<br>输出: V=20481, C=4<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">6</div>
+            <div class="step-content">
+                <h3>📌 编码器块2 - 池化</h3>
+                <p>池化: 20481 → 10240</p>
+                <img src="step05_池化2_聚类.png" class="step-image" onclick="showImage(this.src)" alt="编码器块2 - 池化">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>层级:</strong> 1</li><li><strong>池化前顶点:</strong> 20481</li><li><strong>池化后顶点:</strong> 10240</li><li><strong>下采样率:</strong> 2.00x</li><li><strong>池化方式:</strong> Max Pooling</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>输入: V=20481, C=4<br>输出: V=10240, C=4<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">7</div>
+            <div class="step-content">
+                <h3>📌 编码器块3 - 卷积</h3>
+                <p>应用顶点聚合卷积，V=10240</p>
+                <img src="step06_编码器3_卷积.png" class="step-image" onclick="showImage(this.src)" alt="编码器块3 - 卷积">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>层级:</strong> 2</li><li><strong>输入形状:</strong> V=10240, C=4</li><li><strong>输出形状:</strong> V=10240, C=4</li><li><strong>操作:</strong> Vertex2VertexConv + ReLU + LayerNorm</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>输入: V=10240, C=4<br>输出: V=10240, C=4<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">8</div>
+            <div class="step-content">
+                <h3>📌 编码器块3 - 池化</h3>
+                <p>池化: 10240 → 5120</p>
+                <img src="step07_池化3_聚类.png" class="step-image" onclick="showImage(this.src)" alt="编码器块3 - 池化">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>层级:</strong> 2</li><li><strong>池化前顶点:</strong> 10240</li><li><strong>池化后顶点:</strong> 5120</li><li><strong>下采样率:</strong> 2.00x</li><li><strong>池化方式:</strong> Max Pooling</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>输入: V=10240, C=4<br>输出: V=5120, C=4<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">9</div>
+            <div class="step-content">
+                <h3>📌 编码器块4 - 卷积</h3>
+                <p>应用顶点聚合卷积，V=5120</p>
+                <img src="step08_编码器4_卷积.png" class="step-image" onclick="showImage(this.src)" alt="编码器块4 - 卷积">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>层级:</strong> 3</li><li><strong>输入形状:</strong> V=5120, C=4</li><li><strong>输出形状:</strong> V=5120, C=4</li><li><strong>操作:</strong> Vertex2VertexConv + ReLU + LayerNorm</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>输入: V=5120, C=4<br>输出: V=5120, C=4<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">10</div>
+            <div class="step-content">
+                <h3>📌 编码器块4 - 池化</h3>
+                <p>池化: 5120 → 2560</p>
+                <img src="step09_池化4_聚类.png" class="step-image" onclick="showImage(this.src)" alt="编码器块4 - 池化">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>层级:</strong> 3</li><li><strong>池化前顶点:</strong> 5120</li><li><strong>池化后顶点:</strong> 2560</li><li><strong>下采样率:</strong> 2.00x</li><li><strong>池化方式:</strong> Max Pooling</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>输入: V=5120, C=4<br>输出: V=2560, C=4<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">11</div>
+            <div class="step-content">
+                <h3>📌 瓶颈层 + Phenotype拼接</h3>
+                <p>在瓶颈处拼接表型信息: Z_L ⊕ V_C</p>
+                <img src="step10_Phenotype.png" class="step-image" onclick="showImage(this.src)" alt="瓶颈层 + Phenotype拼接">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>瓶颈顶点数:</strong> 2560</li><li><strong>特征维度:</strong> 4</li><li><strong>Phenotype维度:</strong> 2</li><li><strong>拼接后维度:</strong> 6</li><li><strong>age:</strong> 30.0</li><li><strong>sex:</strong> 1.0</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>瓶颈特征: V=2560, C=4<br>Phenotype嵌入: V=2560, C=2<br>拼接后: V=2560, C=6<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">12</div>
+            <div class="step-content">
+                <h3>📌 解码器前向</h3>
+                <p>解码器反池化+卷积，恢复到原始分辨率</p>
+                
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>输出顶点数:</strong> 40962</li><li><strong>输出特征数:</strong> 6</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>输出: V=40962, C=6<br></div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">13</div>
+            <div class="step-content">
+                <h3>📌 重建误差</h3>
+                <p>计算重建误差，MAE=1.3375</p>
+                <img src="step12_重建误差.png" class="step-image" onclick="showImage(this.src)" alt="重建误差">
+                <div class="annotations"><h4>📊 详细信息</h4><ul><li><strong>平均绝对误差(MAE):</strong> 1.3375</li><li><strong>最大误差:</strong> 3.0620</li><li><strong>Mask顶点MAE:</strong> 1.3361</li></ul></div>
+                <div class="tensor-info"><strong>张量信息:</strong><br>原始: V=40962, C=4<br>重建: V=40962, C=4<br></div>
+            </div>
+        </div>
+        
+        </div>
+        
+        <footer>
+            <p>Masked Mesh AutoEncoder 流程可视化报告</p>
+            <p>生成于 2025-12-18 17:11:08</p>
+        </footer>
+    </div>
+    
+    <!-- 图片模态框 -->
+    <div id="imageModal" class="modal" onclick="this.style.display='none'">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modalImg">
+    </div>
+    
+    <script>
+        function showImage(src) {
+            var modal = document.getElementById('imageModal');
+            var modalImg = document.getElementById('modalImg');
+            modal.style.display = 'block';
+            modalImg.src = src;
+        }
+    </script>
+</body>
+</html>

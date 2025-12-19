@@ -1,0 +1,3 @@
+roi_id,roi_name,n_subjects,mean_l1_mean,mean_l1_std,median_l1_mean
+1,L_V1,1,1.0370310544967651,,1.0556700229644775
+2,L_MST,1,1.0382779836654663,,1.06109619140625

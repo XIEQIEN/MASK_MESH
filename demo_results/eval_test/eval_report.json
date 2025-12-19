@@ -1,0 +1,9 @@
+{
+  "n_subjects": 1,
+  "n_rois": 2,
+  "alpha": 0.05,
+  "summary": {
+    "mean_l1_overall": 1.0376545190811157,
+    "std_l1_overall": 0.0008817120708479032
+  }
+}

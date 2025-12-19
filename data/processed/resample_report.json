@@ -1,0 +1,26 @@
+[
+  {
+    "input_path": "data\\processed\\raw\\100206_raw.npz",
+    "output_path": "data\\processed\\100206.npz",
+    "source_vertices": 327684,
+    "target_vertices": 40962,
+    "method": "kdtree",
+    "max_resample_distance": 0.5857489227797406,
+    "mean_resample_distance": 0.23166547898363254,
+    "std_resample_distance": 0.10123039549391791,
+    "subject_id": "100206",
+    "status": "success"
+  },
+  {
+    "input_path": "data\\processed\\raw\\100307_raw.npz",
+    "output_path": "data\\processed\\100307.npz",
+    "source_vertices": 327684,
+    "target_vertices": 40962,
+    "method": "kdtree",
+    "max_resample_distance": 0.5900899103725591,
+    "mean_resample_distance": 0.23240609716710967,
+    "std_resample_distance": 0.09865791460390583,
+    "subject_id": "100307",
+    "status": "success"
+  }
+]

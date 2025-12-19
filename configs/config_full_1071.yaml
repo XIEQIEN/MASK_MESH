@@ -1,0 +1,52 @@
+# =============================================================================
+# Full training config for 1071 HCP subjects
+# RTX 4090 24GB optimized
+# =============================================================================
+
+seed: 42
+
+data:
+  data_root: "E:/HCP_new_data"
+  npz_dir: "data/processed_full"
+  index_csv: "data/processed_full/dataset_index.csv"
+  pooling_maps: "data/processed/pooling_maps_sh.npz"
+  phenotype_csv: null  # 可添加 HCP restricted data CSV
+
+model:
+  in_features: 4
+  # RTX 4090 24GB 推荐配置
+  channels: [32, 64, 128, 256]
+  mask_ratio: 0.5
+  use_phenotype: false
+  phenotype_dim: 2
+  use_v2_conv: false
+  use_block_mask: false
+  block_mask_neighbors: 10
+  # 球谐卷积 (论文精确实现，计算量更大)
+  use_sh_conv: false  # 设为 true 使用论文的球谐卷积
+  sh_L: 3
+  max_neighbors: 7
+
+# 训练配置
+# RTX 4090 24GB: batch_size=1, grad_accumulation_steps=8 -> effective_batch=8
+batch_size: 1
+grad_accumulation_steps: 8
+max_epochs: 100
+patience: 15
+
+# 优化器
+lr: 1.0e-4
+weight_decay: 1.0e-4
+
+# 混合精度
+use_amp: true
+
+# 数据加载
+num_workers: 4
+
+# 输出
+output_dir: "outputs/full_train"
+
+inference:
+  n_samples: 10
+  save_gii: false

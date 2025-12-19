@@ -1,0 +1,76 @@
+
+
+# 随机种子（保证可复现性）
+seed: 42
+
+# 数据配置
+data:
+  # 数据根目录（原始HCP数据）
+  data_root: "E:/HCP_new_data"
+  # 预处理后的npz目录
+  npz_dir: "data/processed"
+  # 数据集索引CSV
+  index_csv: "data/processed/dataset_index.csv"
+  # pooling映射文件 (使用包含邻居角度的版本以支持球谐卷积)
+  pooling_maps: "data/processed/pooling_maps_sh.npz"
+  # 可选的phenotype CSV
+  phenotype_csv: null
+
+# 模型配置
+model:
+  # 输入特征数（thickness, sulc, myelin, curvature）
+  in_features: 4
+  # 各层通道数（4层encoder）
+  # 超小型配置避免OOM: [8, 16, 32, 64]
+  # 小型配置: [16, 32, 64, 128]
+  # RTX4090 24GB可尝试: [32, 64, 128, 256]
+  channels: [16, 32, 64, 128]
+  # Mask比例（50%顶点被mask）
+  mask_ratio: 0.5
+  # 是否使用phenotype信息
+  use_phenotype: false
+  # phenotype维度（如果use_phenotype=true）
+  phenotype_dim: 2
+  # 是否使用V2卷积（concat+MLP而非分离linear）
+  use_v2_conv: false
+  # 是否使用块状mask（而非随机独立mask）
+  use_block_mask: false
+  # 块状mask的邻居数
+  block_mask_neighbors: 10
+  
+  # 球谐函数卷积配置 (论文核心: Vertex2Vertex conv with L=3 spherical harmonics)
+  # use_sh_conv: true 启用论文中的球谐函数卷积
+  # sh_L: 球谐函数阶数, L=3 表示使用 (L+1)^2=16 个基函数
+  # max_neighbors: 每个顶点的最大邻居数
+  use_sh_conv: false  # 设为 true 启用球谐卷积 (更符合论文, 但计算量更大)
+  sh_L: 3
+  max_neighbors: 7
+
+# 训练配置
+# RTX4090 24GB推荐设置:
+# - batch_size=1, grad_accumulation_steps=8 -> effective_batch=8
+# - use_amp=true (混合精度)
+batch_size: 1
+grad_accumulation_steps: 8
+max_epochs: 50
+patience: 8  # early stopping patience
+
+# 优化器配置
+lr: 1.0e-4
+weight_decay: 1.0e-4
+
+# 混合精度训练
+use_amp: true
+
+# 数据加载
+num_workers: 4
+
+# 输出目录
+output_dir: "outputs"
+
+# 推理配置
+inference:
+  # 每个subject的mask采样次数
+  n_samples: 10
+  # 是否输出GIFTI文件
+  save_gii: false

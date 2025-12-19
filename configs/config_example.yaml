@@ -1,0 +1,89 @@
+
+
+# 模型架构选择
+model_variants:
+  # 通道数选择（从小到大）
+  channels_options:
+    - [16, 32, 64, 128]      # 小型，内存友好，~500MB GPU内存
+    - [32, 64, 128, 256]     # 中型（默认），~2GB GPU内存
+    - [64, 128, 256, 512]    # 大型，~8GB GPU内存
+  
+  # Mask比例选择
+  mask_ratio_options:
+    - 0.3   # 30% mask，较简单的重构任务
+    - 0.5   # 50% mask（论文默认）
+    - 0.7   # 70% mask，更难的重构任务
+    - 0.9   # 90% mask，极难任务（可能不稳定）
+  
+  # 卷积类型
+  conv_type_options:
+    - use_v2_conv: false  # 分离linear (h' = W1*h_self + W2*mean_neighbors)
+    - use_v2_conv: true   # Concat+MLP (h' = MLP([h_self, mean_neighbors]))
+  
+  # Mask策略
+  mask_strategy_options:
+    - use_block_mask: false  # 随机独立mask
+    - use_block_mask: true   # 块状mask（空间连续）
+
+# 学习率选择
+lr_options:
+  - 1.0e-3   # 较大学习率，快速收敛但可能不稳定
+  - 5.0e-4
+  - 1.0e-4   # 默认
+  - 5.0e-5
+  - 1.0e-5   # 小学习率，稳定但收敛慢
+
+# 权重衰减选择
+weight_decay_options:
+  - 0.0      # 无正则化
+  - 1.0e-5
+  - 1.0e-4   # 默认
+  - 1.0e-3
+
+# Batch size与梯度累积组合（保持effective_batch=8）
+batch_settings:
+  - batch_size: 1
+    grad_accumulation_steps: 8   # effective=8，最节省内存
+  - batch_size: 2
+    grad_accumulation_steps: 4   # effective=8，中等内存
+  - batch_size: 4
+    grad_accumulation_steps: 2   # effective=8，较大内存
+  - batch_size: 8
+    grad_accumulation_steps: 1   # effective=8，最大内存需求
+
+# RTX4090 24GB 推荐配置
+recommended_rtx4090:
+  channels: [32, 64, 128, 256]
+  batch_size: 1
+  grad_accumulation_steps: 8
+  use_amp: true
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  mask_ratio: 0.5
+  max_epochs: 50
+  patience: 8
+  estimated_gpu_memory: "~4-6 GB"
+
+# OOM时的备用配置
+fallback_low_memory:
+  channels: [16, 32, 64, 128]
+  batch_size: 1
+  grad_accumulation_steps: 8
+  use_amp: true
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  mask_ratio: 0.5
+  max_epochs: 50
+  patience: 8
+  estimated_gpu_memory: "~2-3 GB"
+
+# 快速测试配置（smoke test）
+smoke_test:
+  channels: [16, 32, 64, 128]
+  batch_size: 1
+  grad_accumulation_steps: 1
+  use_amp: true
+  lr: 1.0e-3
+  max_epochs: 2
+  patience: 2
+  num_workers: 0
